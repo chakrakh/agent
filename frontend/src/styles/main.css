@@ -1,0 +1,83 @@
+/* frontend/src/styles/main.css */
+/* Custom styles for the Agentic Drone Configurator */
+
+.agentic-loading {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.configuration-card {
+  transition: all 0.3s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.configuration-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.component-card {
+  transition: all 0.2s ease;
+}
+
+.component-card:hover {
+  border-color: #3b82f6;
+}
+
+.ai-confidence-high {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.ai-confidence-medium {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.ai-confidence-low {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/* Loading animations */
+.loading-dots:after {
+  content: '.';
+  animation: dots 1.5s steps(5, end) infinite;
+}
+
+@keyframes dots {
+  0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+  40% { color: #6b7280; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+  60% { text-shadow: .25em 0 0 #6b7280, .5em 0 0 rgba(0,0,0,0); }
+  80%, 100% { text-shadow: .25em 0 0 #6b7280, .5em 0 0 #6b7280; }
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .agentic-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .component-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

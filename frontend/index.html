@@ -1,0 +1,249 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Drone Configurator</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div id="app"></div>
+    
+    <script type="module">
+        const { createApp } = Vue;
+        
+        const App = {
+            data() {
+                return {
+                    loading: false,
+                    error: null,
+                    results: null,
+                    config: {
+                        drone_type: 'racing',
+                        budget: 1000,
+                        flight_time: 15,
+                        weight_limit: 2.5,
+                        experience_level: 'intermediate',
+                        special_requirements: ''
+                    }
+                }
+            },
+            methods: {
+                async configureDrone() {
+                    this.loading = true;
+                    this.error = null;
+                    this.results = null;
+                    
+                    try {
+                        const response = await fetch('http://localhost:8000/api/drones/configure', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(this.config)
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (!response.ok) {
+                            throw new Error(data.detail || 'Request failed');
+                        }
+                        
+                        this.results = data;
+                    } catch (err) {
+                        this.error = err.message;
+                        console.error('Error:', err);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                formatPrice(price) {
+                    return '$' + price.toFixed(2);
+                }
+            },
+            template: `
+                <div class="min-h-screen bg-gray-50 py-8">
+                    <div class="max-w-6xl mx-auto px-4">
+                        <!-- Header -->
+                        <div class="text-center mb-8">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                                🤖 Agentic Drone Configurator
+                            </h1>
+                            <p class="text-gray-600">
+                                Real AI agents find and verify drone components from actual stores
+                            </p>
+                        </div>
+                        
+                        <!-- Configuration Form -->
+                        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                            <h2 class="text-2xl font-semibold mb-6">Drone Requirements</h2>
+                            
+                            <form @submit.prevent="configureDrone" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <!-- Drone Type -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Drone Type</label>
+                                    <select v-model="config.drone_type" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="racing">Racing Drone</option>
+                                        <option value="cinematic">Cinematic Drone</option>
+                                        <option value="photography">Photography Drone</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Budget -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Budget ($)</label>
+                                    <input v-model.number="config.budget" type="number" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="1000">
+                                </div>
+                                
+                                <!-- Flight Time -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Flight Time (min)</label>
+                                    <input v-model.number="config.flight_time" type="number" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="15">
+                                </div>
+                                
+                                <!-- Weight Limit -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Weight Limit (kg)</label>
+                                    <input v-model.number="config.weight_limit" type="number" step="0.1" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="2.5">
+                                </div>
+                                
+                                <!-- Experience Level -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Experience Level</label>
+                                    <select v-model="config.experience_level" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="beginner">Beginner</option>
+                                        <option value="intermediate">Intermediate</option>
+                                        <option value="advanced">Advanced</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <div class="md:col-span-2 lg:col-span-3">
+                                    <button 
+                                        type="submit" 
+                                        :disabled="loading"
+                                        class="w-full bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                    >
+                                        <span v-if="loading">
+                                            🤖 AI Agents Working...
+                                        </span>
+                                        <span v-else>
+                                            🚀 Deploy AI Agents
+                                        </span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Loading State -->
+                        <div v-if="loading" class="bg-white rounded-lg shadow-md p-8 text-center">
+                            <div class="animate-pulse">
+                                <div class="text-6xl mb-4">🤖</div>
+                                <h3 class="text-xl font-semibold text-gray-900 mb-2">AI Agents Deployed</h3>
+                                <p class="text-gray-600 mb-4">Multiple AI agents are working together:</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                                    <div class="p-4 bg-blue-50 rounded-lg">
+                                        <div class="text-2xl mb-2">🕸️</div>
+                                        <p class="font-medium">Crawling Amazon & Banggood</p>
+                                        <p class="text-sm text-blue-600">Finding real components</p>
+                                    </div>
+                                    <div class="p-4 bg-green-50 rounded-lg">
+                                        <div class="text-2xl mb-2">🔍</div>
+                                        <p class="font-medium">Verifying Components</p>
+                                        <p class="text-sm text-green-600">Checking prices & specs</p>
+                                    </div>
+                                    <div class="p-4 bg-purple-50 rounded-lg">
+                                        <div class="text-2xl mb-2">🧠</div>
+                                        <p class="font-medium">AI Optimization</p>
+                                        <p class="text-sm text-purple-600">Creating configurations</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Results -->
+                        <div v-if="results && results.configurations" class="space-y-6">
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-3">✅</span>
+                                    <div>
+                                        <h3 class="font-semibold text-green-900">Configuration Complete</h3>
+                                        <p class="text-green-700">{{ results.message }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Configurations -->
+                            <div v-for="config in results.configurations" :key="config.name" class="bg-white rounded-lg shadow-md overflow-hidden">
+                                <!-- Header -->
+                                <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 text-white">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="text-xl font-bold">{{ config.name }}</h3>
+                                            <p class="text-blue-100 mt-1">{{ config.strategy }} configuration</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-3xl font-bold">{{ formatPrice(config.total_price) }}</div>
+                                            <div class="text-blue-100">Total Cost</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Components -->
+                                <div class="p-6">
+                                    <h4 class="font-semibold text-gray-900 mb-4">Components</h4>
+                                    <div class="space-y-4">
+                                        <div v-for="component in config.components" :key="component.name" class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                                            <div class="flex justify-between items-start">
+                                                <div class="flex-1">
+                                                    <h5 class="font-medium text-gray-900">{{ component.name }}</h5>
+                                                    <div class="flex items-center mt-1 space-x-4 text-sm text-gray-600">
+                                                        <span class="capitalize">{{ component.type }}</span>
+                                                        <span>•</span>
+                                                        <span>Rating: {{ component.rating }}/5</span>
+                                                        <span>•</span>
+                                                        <span>Source: {{ component.source }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="text-right ml-4">
+                                                    <div class="text-lg font-bold text-green-600">{{ formatPrice(component.price) }}</div>
+                                                    <a :href="component.url" target="_blank" class="text-sm bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors inline-block mt-2">
+                                                        Buy Now →
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Stats -->
+                                <div class="bg-gray-50 px-6 py-4 border-t">
+                                    <div class="flex justify-between items-center text-sm text-gray-600">
+                                        <span>{{ config.component_count }} components</span>
+                                        <span>{{ config.budget_utilization }}% of budget used</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Error State -->
+                        <div v-if="error" class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                            <div class="text-4xl mb-4">❌</div>
+                            <h3 class="text-lg font-semibold text-red-800 mb-2">Configuration Failed</h3>
+                            <p class="text-red-600 mb-4">{{ error }}</p>
+                            <button @click="configureDrone" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors">
+                                Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+        
+        createApp(App).mount('#app');
+    </script>
+</body>
+</html>
